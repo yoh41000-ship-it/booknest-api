@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.dependencies import Pagination
 from app.repositories import db
-from app.schemas.author import AuthorCreate, AuthorRead
+from app.schemas.author import AuthorCreate, AuthorRead, AuthorUpdate
 from app.schemas.book import BookRead
 
 router = APIRouter(prefix="/authors", tags=["Authors"])
@@ -19,8 +19,19 @@ def create_author(author: AuthorCreate):
     db.authors_db[new_author["id"]] = new_author
     return new_author
 
+@router.patch("/{author_id}", response_model=AuthorRead)
+def update_author(author_id: str, author_update: AuthorUpdate):
+    if author_id not in db.authors_db:
+        raise HTTPException(status_code=404, detail="Author not found")
+    stored_author = db.authors_db[author_id]
+    update_data = author_update.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        stored_author[key] = value
+    db.authors_db[author_id] = stored_author
+    return stored_author
+
 @router.get("/{author_id}", response_model=AuthorRead)
-def get_author(author_id: str):  # <-- Вот здесь должно быть get_author, а не get_authors!
+def get_author(author_id: str):
     if author_id not in db.authors_db:
         raise HTTPException(status_code=404, detail="Author not found")
     return db.authors_db[author_id]

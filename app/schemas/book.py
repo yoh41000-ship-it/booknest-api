@@ -11,12 +11,18 @@ class BookBase(BaseModel):
     available: bool = True
     author_id: str = Field(..., description="ID автора")
 
-    # Пользовательский валидатор 1: проверка года издания
     @field_validator("year")
     @classmethod
     def check_year(cls, v: int) -> int:
         if v < 1000 or v > 2026:
             raise ValueError("Год должен быть между 1000 и 2026")
+        return v
+
+    @field_validator("isbn")
+    @classmethod
+    def check_isbn_not_zeros(cls, v: str) -> str:
+        if v == "0000000000000":
+            raise ValueError("ISBN не может состоять только из нулей")
         return v
 
 class BookCreate(BookBase):
