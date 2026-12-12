@@ -1,74 +1,57 @@
-from typing import Literal
-
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
+from app.core.database import get_db
 from app.core.dependencies import Pagination
-from app.repositories import db
+from app.repositories import db as crud
 from app.schemas.book import BookCreate, BookRead, BookUpdate
 
 router = APIRouter(prefix="/books", tags=["Books"])
 
 @router.get("/", response_model=dict)
 def get_books(
+    db: Session = Depends(get_db),  # noqa: B008
     q: str | None = None,
     genre: str | None = None,
     available_only: bool = False,
-    sort: Literal["title", "-title", "year", "-year"] = "title",
-    pagination: Pagination = Depends()  # noqa: B008
+    pagination: Pagination = Depends() # noqa: B008
 ):
-    books = list(db.books_db.values())
+    books = crud.get_books(db)
     # Фильтрация
     if q:
-        books = [b for b in books if q.lower() in b["title"].lower()]
-    if genre:
-        books = [b for b in books if b["genre"] == genre]
+        books = [b for b in books if q.lower() in b.title.lower()]
     if available_only:
-        books = [b for b in books if b["available"]]
+        books = [b for b in books if b.available]
     
-    # Сортировка
-    reverse = sort.startswith("-")
-    sort_field = sort.lstrip("-")
-    books.sort(key=lambda x: x[sort_field], reverse=reverse)
-
     total = len(books)
     paginated_books = books[pagination.offset : pagination.offset + pagination.size]
     
     return {"items": paginated_books, "total": total, "page": pagination.page, "size": pagination.size}
 
 @router.get("/{book_id}", response_model=BookRead)
-def get_book(book_id: str):
-    if book_id not in db.books_db:
+def get_book(book_id: str, db: Session = Depends(get_db)):  # noqa: B008
+    book = crud.get_book_by_id(db, book_id)
+    if not book:
         raise HTTPException(status_code=404, detail="Book not found")
-    return db.books_db[book_id]
+    return book
 
 @router.post("/", response_model=BookRead, status_code=status.HTTP_201_CREATED)
-def create_book(book: BookCreate):
-    # Проверка на дубликат ISBN
-    for b in db.books_db.values():
-        if b["isbn"] == book.isbn:
-            raise HTTPException(status_code=409, detail="Book with this ISBN already exists")
-    
-    new_book = book.model_dump()
-    new_book["id"] = db.generate_id()
-    db.books_db[new_book["id"]] = new_book
-    return new_book
+def create_book(book: BookCreate, db: Session = Depends(get_db)):  # noqa: B008
+    existing = crud.get_book_by_isbn(db, book.isbn)
+    if existing:
+        raise HTTPException(status_code=409, detail="Book with this ISBN already exists")
+    return crud.create_book(db, book.model_dump())
 
 @router.patch("/{book_id}", response_model=BookRead)
-def update_book(book_id: str, book_update: BookUpdate):
-    if book_id not in db.books_db:
+def update_book(book_id: str, book_update: BookUpdate, db: Session = Depends(get_db)):  # noqa: B008
+    book = crud.get_book_by_id(db, book_id)
+    if not book:
         raise HTTPException(status_code=404, detail="Book not found")
-    
-    stored_book = db.books_db[book_id]
-    update_data = book_update.model_dump(exclude_unset=True)
-    
-    for key, value in update_data.items():
-        stored_book[key] = value
-        
-    db.books_db[book_id] = stored_book
-    return stored_book
+    return crud.update_book(db, book_id, book_update.model_dump(exclude_unset=True))
 
 @router.delete("/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_book(book_id: str):
-    if book_id not in db.books_db:
+def delete_book(book_id: str, db: Session = Depends(get_db)):  # noqa: B008
+    book = crud.get_book_by_id(db, book_id)
+    if not book:
         raise HTTPException(status_code=404, detail="Book not found")
-    del db.books_db[book_id]
+    crud.delete_book(db, book_id)

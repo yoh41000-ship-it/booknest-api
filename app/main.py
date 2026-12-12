@@ -5,7 +5,12 @@ from fastapi.exceptions import RequestValidationError
 
 from app.config import API_PREFIX, APP_TITLE, APP_VERSION
 from app.core.exceptions import http_exception_handler, validation_exception_handler
-from app.routers import authors, books
+from app.routers import (
+    authors,
+    books,
+    loans,
+    users,  # <-- ДОБАВЛЕН ИМПОРТ USERS
+)
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION)
 
@@ -26,5 +31,8 @@ async def log_requests(request: Request, call_next):
 def health_check():
     return {"status": "ok"}
 
+# Подключение роутеров
 app.include_router(books.router, prefix=API_PREFIX)
 app.include_router(authors.router, prefix=API_PREFIX)
+app.include_router(loans.router, prefix=API_PREFIX)
+app.include_router(users.router, prefix=API_PREFIX)  # <-- ДОБАВЛЕНО ПОДКЛЮЧЕНИЕ
