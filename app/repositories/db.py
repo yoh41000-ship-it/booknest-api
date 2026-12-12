@@ -16,7 +16,6 @@ def get_book_by_isbn(db: Session, isbn: str):
     return db.query(Book).filter(Book.isbn == isbn).first()
 
 def create_book(db: Session, book_data: dict):
-    # Оставляем только те поля, которые есть в модели Book
     valid_data = {k: v for k, v in book_data.items() if k in ["title", "isbn", "year", "available", "author_id"]}
     db_book = Book(**valid_data)
     db.add(db_book)
@@ -68,19 +67,16 @@ def get_author_books(db: Session, author_id: str):
 
 # --- РАБОТА С ВЫДАЧАМИ (ТРАНЗАКЦИИ) ---
 def create_loan(db: Session, loan_data: dict):
-    # Проверяем книгу
     book = db.query(Book).filter(Book.id == loan_data["book_id"]).first()
     if not book:
         raise ValueError("Book not found")
     if not book.available:
         raise ValueError("Book is not available (already loaned)")
     
-    # Проверяем пользователя
     user = db.query(User).filter(User.id == loan_data["user_id"]).first()
     if not user:
         raise ValueError("User not found")
 
-    # Создаем запись о выдаче
     db_loan = Loan(
         book_id=loan_data["book_id"],
         user_id=loan_data["user_id"],
@@ -88,10 +84,12 @@ def create_loan(db: Session, loan_data: dict):
         borrowed_at=datetime.now(UTC)
     )
     
-    # Помечаем книгу как выданную (недоступную)
     book.available = False
     
     db.add(db_loan)
     db.commit()
     db.refresh(db_loan)
     return db_loan
+
+def get_loan_by_id(db: Session, loan_id: str):
+    return db.query(Loan).filter(Loan.id == loan_id).first()

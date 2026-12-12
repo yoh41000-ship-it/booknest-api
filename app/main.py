@@ -6,10 +6,11 @@ from fastapi.exceptions import RequestValidationError
 from app.config import API_PREFIX, APP_TITLE, APP_VERSION
 from app.core.exceptions import http_exception_handler, validation_exception_handler
 from app.routers import (
+    auth,
     authors,
     books,
     loans,
-    users,  # <-- ДОБАВЛЕН ИМПОРТ USERS
+    users,
 )
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION)
@@ -36,3 +37,4 @@ app.include_router(books.router, prefix=API_PREFIX)
 app.include_router(authors.router, prefix=API_PREFIX)
 app.include_router(loans.router, prefix=API_PREFIX)
 app.include_router(users.router, prefix=API_PREFIX)  # <-- ДОБАВЛЕНО ПОДКЛЮЧЕНИЕ
+app.include_router(auth.router, prefix=API_PREFIX)

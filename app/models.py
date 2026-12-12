@@ -64,6 +64,9 @@ class User(Base):
     email = Column(String(100), unique=True, nullable=False)
     name = Column(String(100), nullable=False)
     
+    password_hash = Column(String, nullable=False)
+    role = Column(String, default="member", nullable=False) # "member" или "librarian"
+    
     # Связь 1:1 (Один пользователь - один профиль)
     profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     # Связь 1:N (Один пользователь - много выдач)

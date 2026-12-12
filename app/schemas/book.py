@@ -6,7 +6,6 @@ from pydantic import BaseModel, Field, field_validator
 class BookBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     isbn: str = Field(..., pattern=r"^\d{13}$", description="13 цифр")
-    genre: Literal["fiction", "fantasy", "science", "history"]
     year: int = Field(..., ge=1000, le=2026)
     available: bool = True
     author_id: str = Field(..., description="ID автора")
@@ -26,7 +25,8 @@ class BookBase(BaseModel):
         return v
 
 class BookCreate(BookBase):
-    pass
+    # Жанр обязателен только при создании
+    genre: Literal["fiction", "fantasy", "science", "history"]
 
 class BookUpdate(BaseModel):
     title: str | None = Field(None, min_length=1, max_length=200)
@@ -38,3 +38,5 @@ class BookUpdate(BaseModel):
 
 class BookRead(BookBase):
     id: str
+    # Жанр необязателен в ответе, чтобы сервер не падал, если в БД его нет
+    genre: str | None = None
