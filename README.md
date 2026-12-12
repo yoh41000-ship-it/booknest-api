@@ -1,12 +1,17 @@
-# BookNest API
+# BookNest API (ЛР 7 и ЛР 8)
 
-REST API для управления книгами и авторами на FastAPI.
+REST API для управления книгами и авторами на FastAPI с подключением к PostgreSQL.
 
-## Запуск проекта
-1. Создать виртуальное окружение: `python -m venv venv`
-2. Активировать: `.\venv\Scripts\Activate.ps1`
-3. Установить зависимости: `python -m pip install -r requirements.txt`
-4. Запустить сервер: `uvicorn app.main:app --reload`
+## Технологии
+* Python 3, FastAPI, SQLAlchemy
+* PostgreSQL (драйвер psycopg2)
+* Alembic (миграции)
+* Ruff (линтер)
 
-## Документация
-После запуска документация Swagger UI доступна по адресу: http://127.0.0.1:8000/docs
+## Как запустить (Лабораторная 8)
+1. Установить PostgreSQL и создать базу:
+   ```sql
+   CREATE DATABASE booknest_db;
+   CREATE USER booknest_user WITH PASSWORD 'superpassword';
+   GRANT ALL PRIVILEGES ON DATABASE booknest_db TO booknest_user;
+   GRANT ALL ON SCHEMA public TO booknest_user;
