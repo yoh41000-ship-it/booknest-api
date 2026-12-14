@@ -26,7 +26,10 @@ def get_books(
     total = len(books)
     paginated_books = books[pagination.offset : pagination.offset + pagination.size]
     
-    return {"items": paginated_books, "total": total, "page": pagination.page, "size": pagination.size}
+    # ИСПРАВЛЕНИЕ: Превращаем объекты SQLAlchemy в словари через схему BookRead
+    items_data = [BookRead.model_validate(b).model_dump() for b in paginated_books]
+    
+    return {"items": items_data, "total": total, "page": pagination.page, "size": pagination.size}
 
 @router.get("/{book_id}", response_model=BookRead)
 def get_book(book_id: str, db: Session = Depends(get_db)):  # noqa: B008

@@ -15,3 +15,7 @@ REST API для управления книгами и авторами на Fas
    CREATE USER booknest_user WITH PASSWORD 'superpassword';
    GRANT ALL PRIVILEGES ON DATABASE booknest_db TO booknest_user;
    GRANT ALL ON SCHEMA public TO booknest_user;
+## Запуск тестов
+     Бэкенд (API):
+    ```bash
+    python -m pytest tests/ -v 

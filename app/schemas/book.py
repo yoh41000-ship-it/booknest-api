@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class BookBase(BaseModel):
@@ -38,5 +38,7 @@ class BookUpdate(BaseModel):
 
 class BookRead(BookBase):
     id: str
-    # Жанр необязателен в ответе, чтобы сервер не падал, если в БД его нет
     genre: str | None = None
+    
+    # ВОТ ЭТА СТРОКА: Позволяет Pydantic читать данные из SQLAlchemy
+    model_config = ConfigDict(from_attributes=True)
