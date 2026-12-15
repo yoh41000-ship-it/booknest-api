@@ -16,10 +16,14 @@ from app.routers import (
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION)
 
-# Настройка CORS для связи с React (порт 5173)
+# Настройка CORS для связи с React (локально и Render)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://booknest-frontend-fmgy.onrender.com",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
